@@ -15,11 +15,8 @@ stages:
 # BUILD STAGE
 # =========================
 - stage: Build
-  displayName: Build Stage
-
   jobs:
   - job: BuildJob
-    displayName: Build Python App
 
     steps:
 
@@ -47,26 +44,19 @@ stages:
 # DEPLOY STAGE
 # =========================
 - stage: Deploy
-  displayName: Deploy Stage
 
   dependsOn: Build
 
   jobs:
-  - deployment: DeployWebApp
-    displayName: Deploy To Azure App Service
+  - job: DeployWebApp
 
-    environment: production
+    steps:
 
-    strategy:
-      runOnce:
-        deploy:
-          steps:
+    - download: current
+      artifact: drop
 
-          - download: current
-            artifact: drop
-
-          - task: AzureWebApp@1
-            inputs:
-              azureSubscription: '$(azureSubscription)'
-              appName: '$(webAppName)'
-              package: '$(Pipeline.Workspace)/drop/python-api.zip'
+    - task: AzureWebApp@1
+      inputs:
+        azureSubscription: '$(azureSubscription)'
+        appName: '$(webAppName)'
+        package: '$(Pipeline.Workspace)/drop/python-api.zip'
